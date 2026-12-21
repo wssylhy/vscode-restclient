@@ -11,7 +11,7 @@ import { UserDataManager } from '../utils/userDataManager';
 
 dayjs.extend(relativeTime);
 
-const uuidv4 = require('uuid/v4');
+const uuidv4 = require('uuid').v4;
 
 export class HistoryController {
     public constructor() {
