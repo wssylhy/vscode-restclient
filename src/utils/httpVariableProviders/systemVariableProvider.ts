@@ -17,7 +17,7 @@ import { HttpClient } from '../httpClient';
 import { EnvironmentVariableProvider } from './environmentVariableProvider';
 import { HttpVariable, HttpVariableContext, HttpVariableProvider } from './httpVariableProvider';
 
-const uuidv4 = require('uuid/v4');
+const uuidv4 = require('uuid').v4;
 
 dayjs.extend(utc);
 
