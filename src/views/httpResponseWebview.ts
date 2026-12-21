@@ -284,15 +284,15 @@ export class HttpResponseWebview extends BaseWebview {
             const request = response.request;
             const requestNonBodyPart = `${request.method} ${request.url} HTTP/1.1
 ${formatHeaders(request.headers)}`;
-            code += hljs.highlight('http', requestNonBodyPart + '\r\n').value;
+            code += hljs.highlight(requestNonBodyPart + '\r\n', { language: 'http' }).value;
             if (request.body) {
                 if (typeof request.body !== 'string') {
                     request.body = 'NOTE: Request Body From File Is Not Shown';
                 }
                 const requestBodyPart = `${ResponseFormatUtility.formatBody(request.body, request.contentType, true)}`;
                 const bodyLanguageAlias = HttpResponseWebview.getHighlightLanguageAlias(request.contentType, request.body);
-                if (bodyLanguageAlias) {
-                    code += hljs.highlight(bodyLanguageAlias, requestBodyPart).value;
+                if (bodyLanguageAlias && hljs.getLanguage(bodyLanguageAlias)) {
+                    code += hljs.highlight(requestBodyPart, { language: bodyLanguageAlias }).value;
                 } else {
                     code += hljs.highlightAuto(requestBodyPart).value;
                 }
@@ -305,7 +305,7 @@ ${formatHeaders(request.headers)}`;
         if (previewOption !== PreviewOption.Body) {
             const responseNonBodyPart = `HTTP/${response.httpVersion} ${response.statusCode} ${response.statusMessage}
 ${formatHeaders(response.headers)}`;
-            code += hljs.highlight('http', responseNonBodyPart + (previewOption !== PreviewOption.Headers ? '\r\n' : '')).value;
+            code += hljs.highlight(responseNonBodyPart + (previewOption !== PreviewOption.Headers ? '\r\n' : ''), { language: 'http' }).value;
         }
 
         if (previewOption !== PreviewOption.Headers) {
@@ -315,8 +315,8 @@ ${formatHeaders(response.headers)}`;
                 code += responseBodyPart;
             } else {
                 const bodyLanguageAlias = HttpResponseWebview.getHighlightLanguageAlias(response.contentType, responseBodyPart);
-                if (bodyLanguageAlias) {
-                    code += hljs.highlight(bodyLanguageAlias, responseBodyPart).value;
+                if (bodyLanguageAlias && hljs.getLanguage(bodyLanguageAlias)) {
+                    code += hljs.highlight(responseBodyPart, { language: bodyLanguageAlias }).value;
                 } else {
                     code += hljs.highlightAuto(responseBodyPart).value;
                 }
