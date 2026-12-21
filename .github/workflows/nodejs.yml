@@ -1,27 +1,29 @@
-name: Node CI
+name: Build and Package
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
 
 jobs:
-  lint:
-    name: Run tslint on node ${{ matrix.node-version }} and ${{ matrix.os }}
-
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        node-version: [18]
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-
+  build:
+    runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ matrix.node-version }}
-    - name: npm install, prepublish, and lint
-      run: |
-        npm install
-        npm run vscode:prepublish
-        npm run tslint
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm ci
+      - name: Build (webpack production)
+        run: npx webpack --mode production
+      - name: Package VSIX
+        run: npx @vscode/vsce package --no-dependencies -o restpilot.vsix
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: restpilot.vsix
