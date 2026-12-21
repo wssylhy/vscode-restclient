@@ -187,17 +187,14 @@ export class HttpClient {
         if (settings.proxy && !HttpClient.ignoreProxy(httpRequest.url, settings.excludeHostsForProxy)) {
             const proxyEndpoint = url.parse(settings.proxy);
             if (/^https?:$/.test(proxyEndpoint.protocol || '')) {
-                const proxyOptions = {
-                    host: proxyEndpoint.hostname,
-                    port: Number(proxyEndpoint.port),
-                    rejectUnauthorized: settings.proxyStrictSSL
-                };
+                const proxyUri = `${proxyEndpoint.protocol}//${proxyEndpoint.host}`;
+                const rejectUnauthorized = settings.proxyStrictSSL;
 
-                const ctor = (httpRequest.url.startsWith('http:')
-                    ? await import('http-proxy-agent')
-                    : await import('https-proxy-agent')).default;
+                const ctor = httpRequest.url.startsWith('http:')
+                    ? (await import('http-proxy-agent')).HttpProxyAgent
+                    : (await import('https-proxy-agent')).HttpsProxyAgent;
 
-                options.agent = new ctor(proxyOptions);
+                options.agent = new ctor(proxyUri, { rejectUnauthorized }) as unknown as typeof options.agent;
             }
         }
 
